@@ -93,6 +93,7 @@ final class DashboardController extends AbstractDashboardController
         yield MenuItem::linkToRoute('Statistics', 'fa fa-chart-bar', 'admin_stats');
 
         yield MenuItem::section('Catalogue');
+        yield MenuItem::linkToRoute('Import ISBN (Open Library)', 'fa fa-cloud-download-alt', 'admin_import_isbn');
         yield MenuItem::linkTo(WorkCrudController::class, 'Works', 'fa fa-book-open');
         yield MenuItem::linkTo(EditionCrudController::class, 'Editions', 'fa fa-book');
         yield MenuItem::linkTo(CopyCrudController::class, 'Copies', 'fa fa-barcode');
