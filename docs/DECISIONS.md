@@ -52,3 +52,10 @@ The local catalogue always wins. The import never overwrites a field a librarian
 - **Batching and resilience:** Open Library `/api/books` is called in chunks of 20 bibkeys (`timeout: 10s`, explicit `User-Agent`). HTTP or transport failures produce per-item `error` rows in the import report without crashing the page or partial-writing.
 - **Local-wins merge (Q5):** existing editions keep every non-empty local field (`title`, `publisher`, `publicationYear`, `coverUrl`, contributors). Only blank fields are enriched, and conflicting remote values are listed in the import report for librarian review.
 
+## 2026-11-30: Level 5 Docker packaging and clean-slate verification
+
+- **Apache `FallbackResource /index.php`:** configured in `docker/apache-symfony.conf` so Symfony routes (`/catalogue`, `/login`, `/admin`, `/account`) resolve cleanly without `.htaccess` or `AllowOverride All`, while static assets (`/css/*`, `/bundles/*`) continue to be served directly.
+- **Isolated test database:** `docker/mysql-init/01-test-database.sql` provisions `mediatheque_test` on fresh container initialization with grants scoped strictly to that database.
+- **Clean-slate verification:** validated via `docker compose --env-file .env.local down -v && docker compose --env-file .env.local up -d --build` (automatic Composer install, DB wait, migrations, and deterministic fixtures), confirming HTTP 200 on `/`, `/catalogue`, `/login`, and `/css/app.css`.
+
+
