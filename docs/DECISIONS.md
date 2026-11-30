@@ -37,3 +37,11 @@ The local catalogue always wins. The import never overwrites a field a librarian
 - **Renewal:** refused when anyone is waiting for the edition, when the plan's renewal limit is reached, or when the loan is overdue.
 - **A member with unpaid fines, an expired membership or a deactivated account cannot borrow.**
 - **Account model:** one `User` table for members and staff (see MODELE.md).
+
+## 2026-11-30: Level 2 circulation rules refined
+
+- **Renewal base date:** renewing a loan adds the plan's `loanDays` onto the current `dueAt` (not from today's date), so renewing early does not penalise the member.
+- **Damaged return vs waiting queue:** a copy returned damaged is set to `damaged` and **not** allocated to the waiting reservation queue; the queue waits for the next intact copy or a librarian's manual repair/replacement.
+- **Inter-site returns:** a copy returned at the other site stays `available` at `current_site` (unless a waiting reservation pulls it immediately via a `Transfer`); `home_site` preserves ownership for reporting and rebalancing.
+- **Concurrency:** `LoanService::borrow`, `returnCopy`, `declareLost`, `ReservationService::reserve`, `cancel`, `expireOverdueHolds`, and `TransferService::create`, `receive` all wrap state transitions inside Doctrine transactions with `LockMode::PESSIMISTIC_WRITE` on the `Copy`, backed by MySQL unique indexes (`uniq_loan_active_copy`, `uniq_reservation_active`).
+- **Expiring holds:** `php bin/console app:reservations:expire` (and the button on `/admin/circulation`) expires holds past 7 days and immediately reassigns the copy to the next member in queue.
