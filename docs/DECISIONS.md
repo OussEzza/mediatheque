@@ -37,6 +37,7 @@ The local catalogue always wins. The import never overwrites a field a librarian
 - **Renewal:** refused when anyone is waiting for the edition, when the plan's renewal limit is reached, or when the loan is overdue.
 - **A member with unpaid fines, an expired membership or a deactivated account cannot borrow.**
 - **Account model:** one `User` table for members and staff (see MODELE.md).
+- **Desk-only registration (no public `/register`):** in a physical municipal media library, accounts require ID verification, assignment of a library card number (`ADH…`), and selection of a subscription plan (`Découverte`, `Standard`, `Premium`). Staff open and manage member accounts in the back-office (`/admin/user`) so anonymous visitors cannot self-assign borrowing quotas.
 
 ## 2026-11-30: Level 2 circulation rules refined
 
