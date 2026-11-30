@@ -10,6 +10,8 @@ services:
       LOAD_FIXTURES: ${LOAD_FIXTURES:-1}
     volumes:
       - .:/var/www/html
+      - vendor_data:/var/www/html/vendor
+      - var_data:/var/www/html/var
     depends_on:
       db:
         condition: service_healthy
@@ -31,3 +33,5 @@ services:
 
 volumes:
   db_data:
+  vendor_data:
+  var_data:
