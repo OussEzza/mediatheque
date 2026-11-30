@@ -5,11 +5,12 @@ declare(strict_types=1);
 namespace App\Entity;
 
 use App\Enum\TransferStatus;
+use App\Repository\TransferRepository;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
 /** Movement of a copy from one site to the other (e.g. to serve a reservation). */
-#[ORM\Entity]
+#[ORM\Entity(repositoryClass: TransferRepository::class)]
 #[ORM\Table(name: 'transfer')]
 #[ORM\Index(columns: ['status'], name: 'idx_transfer_status')]
 class Transfer
@@ -67,4 +68,5 @@ class Transfer
     public function ship(\DateTimeImmutable $at): void { $this->status = TransferStatus::InTransit; $this->shippedAt = $at; }
     public function receive(\DateTimeImmutable $at): void { $this->status = TransferStatus::Received; $this->receivedAt = $at; }
     public function cancel(): void { $this->status = TransferStatus::Cancelled; }
+    public function detachReservation(): void { $this->reservation = null; }
 }

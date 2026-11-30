@@ -98,6 +98,7 @@ final class DashboardController extends AbstractDashboardController
         yield MenuItem::linkTo(ContributorCrudController::class, 'Contributors', 'fa fa-feather');
 
         yield MenuItem::section('Circulation');
+        yield MenuItem::linkToRoute('Circulation Desk', 'fa fa-cash-register', 'admin_circulation');
         yield MenuItem::linkTo(LoanCrudController::class, 'Loans', 'fa fa-exchange-alt');
         yield MenuItem::linkTo(ReservationCrudController::class, 'Reservations', 'fa fa-clock');
         yield MenuItem::linkTo(TransferCrudController::class, 'Transfers', 'fa fa-truck');

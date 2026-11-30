@@ -76,7 +76,7 @@ final class AdminAccessTest extends WebTestCase
     public function testLibrarianCanBrowseMainCrudIndexes(): void
     {
         $this->client->loginUser($this->createUser('librarian@test.local', [User::ROLE_LIBRARIAN]));
-        foreach (['/admin/work', '/admin/edition', '/admin/copy', '/admin/contributor', '/admin/loan', '/admin/reservation', '/admin/transfer', '/admin/fine', '/admin/user'] as $path) {
+        foreach (['/admin/work', '/admin/edition', '/admin/copy', '/admin/contributor', '/admin/loan', '/admin/reservation', '/admin/transfer', '/admin/fine', '/admin/user', '/admin/circulation'] as $path) {
             $this->client->request('GET', $path);
             self::assertResponseIsSuccessful("Failed loading $path");
         }
