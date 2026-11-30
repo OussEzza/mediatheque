@@ -1,0 +1,59 @@
+{% extends '@EasyAdmin/page/content.html.twig' %}
+
+{% block content_title %}Médiathèque — Back-office{% endblock %}
+
+{% block main %}
+    <div class="row g-3 mb-4">
+        <div class="col-md-3">
+            <div class="card p-3">
+                <div class="text-muted small">Sites</div>
+                <div class="fs-2 fw-bold">{{ siteCount }}</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card p-3">
+                <div class="text-muted small">Editions</div>
+                <div class="fs-2 fw-bold">{{ editionCount }}</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card p-3">
+                <div class="text-muted small">Copies (available / total)</div>
+                <div class="fs-2 fw-bold">{{ availableCopyCount }} / {{ copyCount }}</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card p-3">
+                <div class="text-muted small">Active Accounts</div>
+                <div class="fs-2 fw-bold">{{ memberCount }}</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-md-3">
+            <div class="card p-3">
+                <div class="text-muted small">Open Loans</div>
+                <div class="fs-2 fw-bold">{{ openLoans }}</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card p-3 border-danger">
+                <div class="text-muted small">Overdue Loans</div>
+                <div class="fs-2 fw-bold text-danger">{{ overdueLoans }}</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card p-3">
+                <div class="text-muted small">Active Reservations</div>
+                <div class="fs-2 fw-bold">{{ activeReservations }}</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card p-3">
+                <div class="text-muted small">Unpaid Fines</div>
+                <div class="fs-2 fw-bold">{{ unpaidFinesMad|number_format(2, '.', ' ') }} MAD</div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
