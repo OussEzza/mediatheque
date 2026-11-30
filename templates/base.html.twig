@@ -8,9 +8,10 @@
 </head>
 <body>
 <header class="topbar">
-    <a class="brand" href="{{ path('app_home') }}">Media Library</a>
+    <a class="brand" href="{{ path('app_home') }}">Médiathèque</a>
     <nav>
         {% block nav %}
+            <a href="{{ path('app_catalog') }}">Catalogue</a>
             {% if is_granted('ROLE_LIBRARIAN') %}<a href="{{ path('admin') }}">Back-office</a>{% endif %}
             {% if app.user %}
                 <a href="{{ path('app_account') }}">My Account</a>

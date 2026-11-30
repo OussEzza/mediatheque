@@ -1,0 +1,129 @@
+{% extends '@EasyAdmin/page/content.html.twig' %}
+
+{% block content_title %}Network Statistics{% endblock %}
+
+{% block main %}
+    <div class="row g-3 mb-4">
+        <div class="col-md-3">
+            <div class="card p-3">
+                <div class="text-muted small">Overall Rotation Rate</div>
+                <div class="fs-2 fw-bold">{{ stats.overallRotation }}</div>
+                <div class="text-muted small">{{ stats.totalLoans }} loans / {{ stats.circulatingCopies }} circulating copies</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card p-3">
+                <div class="text-muted small">Open / Overdue Loans</div>
+                <div class="fs-2 fw-bold">{{ stats.openLoans }} / <span class="text-danger">{{ stats.overdueLoans }}</span></div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card p-3">
+                <div class="text-muted small">Active Reservations / Transfers</div>
+                <div class="fs-2 fw-bold">{{ stats.activeReservations }} / {{ stats.pendingTransfers }}</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card p-3">
+                <div class="text-muted small">Unpaid Fines</div>
+                <div class="fs-2 fw-bold">{{ stats.unpaidFinesMad|number_format(2, '.', ' ') }} MAD</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-md-6">
+            <div class="card p-3 h-100">
+                <h2 class="h5 mb-3">Rotation by Media Type</h2>
+                <table class="table table-sm">
+                    <thead><tr><th>Format</th><th>Loans</th><th>Circulating Copies</th><th>Rotation</th></tr></thead>
+                    <tbody>
+                    {% for row in stats.rotationByType %}
+                        <tr>
+                            <td>{{ row.type|upper }}</td>
+                            <td>{{ row.loans }}</td>
+                            <td>{{ row.copies }}</td>
+                            <td><strong>{{ row.rotation }}</strong></td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+
+                <h2 class="h5 mt-3 mb-3">Rotation by Site</h2>
+                <table class="table table-sm mb-0">
+                    <thead><tr><th>Site</th><th>Loans</th><th>Home Copies</th><th>Rotation</th></tr></thead>
+                    <tbody>
+                    {% for row in stats.rotationBySite %}
+                        <tr>
+                            <td>{{ row.name }} ({{ row.code }})</td>
+                            <td>{{ row.loans }}</td>
+                            <td>{{ row.copies }}</td>
+                            <td><strong>{{ row.rotation }}</strong></td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card p-3 h-100">
+                <h2 class="h5 mb-3">Monthly Loans (Last 6 Months)</h2>
+                {% for m in stats.monthlyLoans %}
+                    {% set pct = (m.count / stats.maxMonthly * 100)|round %}
+                    <div class="mb-2">
+                        <div class="d-flex justify-content-between small">
+                            <span>{{ m.month }}</span>
+                            <strong>{{ m.count }}</strong>
+                        </div>
+                        <div class="progress" style="height:12px;">
+                            <div class="progress-bar" style="width:{{ pct }}%;"></div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-md-6">
+            <div class="card p-3">
+                <h2 class="h5 mb-3">Most Borrowed Documents (Top 15)</h2>
+                <table class="table table-sm">
+                    <thead><tr><th>Title</th><th>Format</th><th>Loans</th></tr></thead>
+                    <tbody>
+                    {% for row in stats.mostBorrowed %}
+                        <tr>
+                            <td>{{ row.title }}</td>
+                            <td>{{ row.media_type|upper }}</td>
+                            <td><strong>{{ row.loan_count }}</strong></td>
+                        </tr>
+                    {% else %}
+                        <tr><td colspan="3" class="text-muted">No loans yet.</td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card p-3">
+                <h2 class="h5 mb-3">Documents Never Borrowed ({{ stats.neverBorrowedCount }})</h2>
+                <table class="table table-sm">
+                    <thead><tr><th>Title</th><th>Format</th><th>Copies</th></tr></thead>
+                    <tbody>
+                    {% for row in stats.neverBorrowed %}
+                        <tr>
+                            <td>{{ row.title }}</td>
+                            <td>{{ row.media_type|upper }}</td>
+                            <td>{{ row.copy_count }}</td>
+                        </tr>
+                    {% else %}
+                        <tr><td colspan="3" class="text-muted">Every document has been borrowed at least once.</td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+{% endblock %}

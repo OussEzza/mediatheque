@@ -1,0 +1,106 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ edition.title }} — Catalogue{% endblock %}
+
+{% block body %}
+    <p><a href="{{ path('app_catalog') }}">&larr; Back to catalogue</a></p>
+
+    <div class="card detail-layout" style="margin-bottom:1.5rem;">
+        <div class="cover-box" style="height:280px;">
+            {% if edition.coverUrl %}
+                <img src="{{ edition.coverUrl }}" alt="{{ edition.title }}">
+            {% else %}
+                <span>{{ edition.mediaType.value }}</span>
+            {% endif %}
+        </div>
+
+        <div>
+            <span class="badge info">{{ edition.mediaType.value|upper }}</span>
+            <span class="badge">{{ edition.language|upper }}</span>
+            <h1 style="margin:.4rem 0;">{{ edition.title }}</h1>
+
+            {% if edition.contributions|length > 0 %}
+                <p>
+                    {% for link in edition.contributions %}
+                        <strong>{{ link.contributor.name }}</strong> <span class="muted">({{ link.role.value }})</span>{% if not loop.last %}, {% endif %}
+                    {% endfor %}
+                </p>
+            {% endif %}
+
+            <p class="muted">
+                {% if edition.publisher %}Publisher: {{ edition.publisher }}{% endif %}
+                {% if edition.publicationYear %} · Year: {{ edition.publicationYear }}{% endif %}
+                {% if edition.isbn %} · ISBN: <code>{{ edition.isbn }}</code>{% endif %}
+            </p>
+
+            {% if edition.work.description %}
+                <p>{{ edition.work.description }}</p>
+            {% endif %}
+
+            <p>
+                <strong>Waiting queue:</strong> {{ waitingCount }}
+                {% for code, counts in availability %}
+                    · <span class="badge {{ counts.available > 0 ? 'ok' : 'warn' }}">{{ code }}: {{ counts.available }}/{{ counts.total }} available</span>
+                {% endfor %}
+            </p>
+
+            {% if app.user %}
+                {% if alreadyReserved %}
+                    <p class="badge info">You already have an active reservation for this edition.</p>
+                {% else %}
+                    <form method="post" action="{{ path('app_account_reserve') }}" class="search-bar" style="margin-top:.75rem;">
+                        <input type="hidden" name="_token" value="{{ csrf_token('reserve_edition') }}">
+                        <input type="hidden" name="edition_id" value="{{ edition.id }}">
+                        <label for="pickup_site">Pick-up library:</label>
+                        <select id="pickup_site" name="site_id">
+                            {% for site in sites %}
+                                <option value="{{ site.id }}" {{ app.user.homeSite and app.user.homeSite.id == site.id ? 'selected' }}>
+                                    {{ site.name }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                        <button type="submit" class="btn">Reserve</button>
+                    </form>
+                    <p class="muted" style="font-size:.85rem;">Note: if a copy is already on the shelf at your chosen library, borrow it directly at the desk.</p>
+                {% endif %}
+            {% else %}
+                <p><a href="{{ path('app_login') }}">Sign in</a> to reserve this edition.</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <h2>Physical Copies ({{ edition.copies|length }})</h2>
+    <table>
+        <thead>
+        <tr><th>Barcode</th><th>Home Site</th><th>Current Site</th><th>Status</th></tr>
+        </thead>
+        <tbody>
+        {% for copy in edition.copies %}
+            <tr>
+                <td><code>{{ copy.barcode }}</code></td>
+                <td>{{ copy.homeSite.name }}</td>
+                <td>{{ copy.currentSite ? copy.currentSite.name : '—' }}</td>
+                <td>
+                    <span class="badge {{ copy.status.value == 'available' ? 'ok' : (copy.status.value in ['lost','damaged'] ? 'bad' : 'warn') }}">
+                        {{ copy.status.value }}
+                    </span>
+                </td>
+            </tr>
+        {% else %}
+            <tr><td colspan="4" class="muted">No physical copies registered.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+
+    {% if otherEditions|length > 0 %}
+        <h2>Other Editions of "{{ edition.work.title }}"</h2>
+        <ul>
+            {% for other in otherEditions %}
+                <li>
+                    <a href="{{ path('app_catalog_show', {id: other.id}) }}">{{ other.title }}</a>
+                    ({{ other.publisher ?? 'Unknown' }}, {{ other.publicationYear ?? '?' }}, {{ other.language|upper }})
+                </li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+{% endblock %}
