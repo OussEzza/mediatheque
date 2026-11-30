@@ -1,0 +1,9 @@
+{% set heightStyle = height is defined ? 'height:' ~ height ~ ';' : '' %}
+<div class="cover-box {{ ed.coverUrl ? 'has-img' : 'cover-' ~ ed.mediaType.value }}"{% if heightStyle %} style="{{ heightStyle }}"{% endif %}>
+    {% if ed.coverUrl %}
+        <img src="{{ ed.coverUrl }}" alt="{{ ed.title }}" loading="lazy">
+    {% else %}
+        <span class="cover-kicker">{{ ed.mediaType.value|upper }}</span>
+        <span class="cover-fallback-title">{{ ed.title }}</span>
+    {% endif %}
+</div>
