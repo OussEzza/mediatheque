@@ -18,3 +18,8 @@ Thumbs.db
 # Local secrets and AI traces export
 /ai-traces/
 *.zip
+
+###> phpunit/phpunit ###
+/phpunit.xml
+/.phpunit.cache/
+###< phpunit/phpunit ###
