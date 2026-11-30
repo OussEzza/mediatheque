@@ -80,6 +80,40 @@ final class CatalogData
         ];
     }
 
+    /** Verified Open Library cover URLs for classic demo titles.
+     *
+     * @return array<string, string>
+     */
+    public static function coverUrls(): array
+    {
+        return [
+            'Le Petit Prince' => 'https://covers.openlibrary.org/b/id/7268667-L.jpg',
+            'La Peste' => 'https://covers.openlibrary.org/b/id/14831798-L.jpg',
+            'Les Misérables' => 'https://covers.openlibrary.org/b/id/14832159-L.jpg',
+            'Notre-Dame de Paris' => 'https://covers.openlibrary.org/b/id/103905-L.jpg',
+            'Germinal' => 'https://covers.openlibrary.org/b/id/104252-L.jpg',
+            'Madame Bovary' => 'https://covers.openlibrary.org/b/id/9267027-L.jpg',
+            'Le Comte de Monte-Cristo' => 'https://covers.openlibrary.org/b/id/14564134-L.jpg',
+            'Le Rouge et le Noir' => 'https://covers.openlibrary.org/b/id/104272-L.jpg',
+            'Candide' => 'https://covers.openlibrary.org/b/id/12736203-L.jpg',
+            'Les Fleurs du mal' => 'https://covers.openlibrary.org/b/id/13288730-L.jpg',
+            "Harry Potter à l'école des sorciers" => 'https://covers.openlibrary.org/b/id/7355968-L.jpg',
+            '1984' => 'https://covers.openlibrary.org/b/id/15286255-L.jpg',
+            "Le Seigneur des anneaux : La Communauté de l'anneau" => 'https://covers.openlibrary.org/b/id/11204800-L.jpg',
+            'Le Hobbit' => 'https://covers.openlibrary.org/b/id/12649317-L.jpg',
+            'The Hobbit' => 'https://covers.openlibrary.org/b/id/12649317-L.jpg',
+            'Dune' => 'https://covers.openlibrary.org/b/id/15110282-L.jpg',
+            'Fondation' => 'https://covers.openlibrary.org/b/id/9300825-L.jpg',
+            "L'Alchimiste" => 'https://covers.openlibrary.org/b/id/15091614-L.jpg',
+            "Sapiens : Une brève histoire de l'humanité" => 'https://covers.openlibrary.org/b/id/14369194-L.jpg',
+            'Le Vieil Homme et la mer' => 'https://covers.openlibrary.org/b/id/15266921-L.jpg',
+            'Crime et Châtiment' => 'https://covers.openlibrary.org/b/id/14935910-L.jpg',
+            'Persepolis' => 'https://covers.openlibrary.org/b/id/9395927-L.jpg',
+            'Maus' => 'https://covers.openlibrary.org/b/id/9243288-L.jpg',
+            'Astérix le Gaulois' => 'https://covers.openlibrary.org/b/id/12992923-L.jpg',
+        ];
+    }
+
     /** Computes a valid ISBN-13 from a 12-digit prefix. */
     public static function isbn13(string $prefix12): string
     {
