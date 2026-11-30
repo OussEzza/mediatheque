@@ -15,4 +15,20 @@ class UserRepository extends ServiceEntityRepository
     {
         parent::__construct($registry, User::class);
     }
+
+    public function findOneByCardOrEmail(string $identifier): ?User
+    {
+        $clean = trim($identifier);
+        if ('' === $clean) {
+            return null;
+        }
+
+        return $this->createQueryBuilder('u')
+            ->where('u.cardNumber = :card OR u.email = :email')
+            ->setParameter('card', $clean)
+            ->setParameter('email', mb_strtolower($clean))
+            ->setMaxResults(1)
+            ->getQuery()
+            ->getOneOrNullResult();
+    }
 }
