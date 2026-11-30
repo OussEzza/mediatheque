@@ -1,0 +1,108 @@
+{% extends '@EasyAdmin/page/content.html.twig' %}
+
+{% block content_title %}Import from Open Library (ISBN){% endblock %}
+
+{% block main %}
+    <div class="row g-3 mb-4">
+        <div class="col-md-6">
+            <div class="card p-3 h-100">
+                <h2 class="h5 mb-3">Single ISBN Import</h2>
+                <form method="post" action="{{ path('admin_import_isbn') }}">
+                    <input type="hidden" name="_token" value="{{ csrf_token('admin_import_isbn') }}">
+                    <input type="hidden" name="mode" value="single">
+                    <div class="mb-2">
+                        <label class="form-label" for="single_isbn">ISBN-10 or ISBN-13</label>
+                        <input id="single_isbn" name="single_isbn" value="{{ singleIsbn }}" class="form-control" placeholder="9780140328721 or 0-14-032872-6" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="single_site">Also create 1 copy at site (optional)</label>
+                        <select id="single_site" name="site_id" class="form-select">
+                            <option value="0">— Catalogue sheet only —</option>
+                            {% for site in sites %}
+                                <option value="{{ site.id }}" {{ selectedSiteId == site.id ? 'selected' }}>{{ site.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Fetch &amp; Import</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card p-3 h-100">
+                <h2 class="h5 mb-3">Batch ISBN Import (max {{ maxBatch }})</h2>
+                <form method="post" action="{{ path('admin_import_isbn') }}">
+                    <input type="hidden" name="_token" value="{{ csrf_token('admin_import_isbn') }}">
+                    <input type="hidden" name="mode" value="batch">
+                    <div class="mb-2">
+                        <label class="form-label" for="batch_isbns">ISBNs (one per line or comma-separated)</label>
+                        <textarea id="batch_isbns" name="batch_isbns" rows="4" class="form-control" placeholder="9780140328721&#10;9782070612758">{{ batchIsbns }}</textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="batch_site">Also create 1 copy per new edition at site (optional)</label>
+                        <select id="batch_site" name="site_id" class="form-select">
+                            <option value="0">— Catalogue sheets only —</option>
+                            {% for site in sites %}
+                                <option value="{{ site.id }}" {{ selectedSiteId == site.id ? 'selected' }}>{{ site.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Import Batch</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    {% if reports|length > 0 %}
+        <div class="card p-3">
+            <h2 class="h5 mb-3">Import Report ({{ reports|length }})</h2>
+            <div class="table-responsive">
+                <table class="table table-sm align-middle">
+                    <thead>
+                    <tr>
+                        <th>Input</th>
+                        <th>ISBN-13</th>
+                        <th>Status</th>
+                        <th>Title</th>
+                        <th>Details &amp; Differences</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    {% for r in reports %}
+                        {% set badge = {
+                            'created': 'bg-success',
+                            'updated': 'bg-info text-dark',
+                            'unchanged': 'bg-secondary',
+                            'not_found': 'bg-warning text-dark',
+                            'invalid': 'bg-danger',
+                            'error': 'bg-danger',
+                        }[r.status] ?? 'bg-secondary' %}
+                        <tr>
+                            <td><code>{{ r.rawInput }}</code></td>
+                            <td>{{ r.isbn ? '<code>' ~ r.isbn ~ '</code>' : '—' }}</td>
+                            <td><span class="badge {{ badge }}">{{ r.status }}</span></td>
+                            <td>
+                                {% if r.editionId %}
+                                    <a href="{{ path('app_catalog_show', {id: r.editionId}) }}">{{ r.title }}</a>
+                                {% else %}
+                                    {{ r.title ?? '—' }}
+                                {% endif %}
+                            </td>
+                            <td>
+                                <div>{{ r.message }}</div>
+                                {% if r.differences|length > 0 %}
+                                    <ul class="mb-0 text-warning-emphasis small">
+                                        {% for diff in r.differences %}
+                                            <li>Difference ignored (local kept): {{ diff }}</li>
+                                        {% endfor %}
+                                    </ul>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    {% endif %}
+{% endblock %}
