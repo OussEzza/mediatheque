@@ -1,9 +1,30 @@
 {% set heightStyle = height is defined ? 'height:' ~ height ~ ';' : '' %}
-<div class="cover-box {{ ed.coverUrl ? 'has-img' : 'cover-' ~ ed.mediaType.value }}"{% if heightStyle %} style="{{ heightStyle }}"{% endif %}>
+{% set type = ed.mediaType.value %}
+<div class="cover-box cover-{{ type }}{{ ed.coverUrl ? ' has-img' : '' }}"{% if heightStyle %} style="{{ heightStyle }}"{% endif %}>
     {% if ed.coverUrl %}
-        <img src="{{ ed.coverUrl }}" alt="{{ ed.title }}" loading="lazy">
-    {% else %}
-        <span class="cover-kicker">{{ ed.mediaType.value|upper }}</span>
-        <span class="cover-fallback-title">{{ ed.title }}</span>
+        <img src="{{ ed.coverUrl }}" alt="{{ ed.title }}" loading="lazy" onerror="var p=this.parentElement;this.remove();p.classList.remove('has-img');">
     {% endif %}
+    <div class="cover-fallback">
+        <span class="cover-svg" aria-hidden="true">
+            {% if type == 'dvd' %}
+                <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="9"/>
+                    <circle cx="12" cy="12" r="2.5"/>
+                    <path d="M12 3v3M12 18v3M3 12h3M18 12h3"/>
+                </svg>
+            {% elseif type == 'comic' %}
+                <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+                    <path d="M8 9h8M8 13h5"/>
+                </svg>
+            {% else %}
+                <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>
+                    <path d="M9 7h6M9 11h4"/>
+                </svg>
+            {% endif %}
+        </span>
+        <span class="cover-kicker">{{ type|upper }}</span>
+        <span class="cover-fallback-title">{{ ed.title }}</span>
+    </div>
 </div>

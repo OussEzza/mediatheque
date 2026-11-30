@@ -87,13 +87,62 @@ class EditionRepository extends ServiceEntityRepository
     /** @return list<Edition> */
     public function findFeatured(int $limit = 6): array
     {
-        return $this->createQueryBuilder('e')
-            ->addSelect('w')
-            ->join('e.work', 'w')
-            ->orderBy('e.id', 'DESC')
-            ->setMaxResults($limit)
-            ->getQuery()
-            ->getResult();
+        $selected = [];
+        $seen = [];
+        $seenWorks = [];
+        $perType = max(1, intdiv($limit, 3));
+
+        foreach ([MediaType::Book, MediaType::Comic, MediaType::Dvd] as $type) {
+            $rows = $this->createQueryBuilder('e')
+                ->addSelect('w')
+                ->addSelect('CASE WHEN e.coverUrl IS NOT NULL THEN 0 ELSE 1 END AS HIDDEN hasCover')
+                ->join('e.work', 'w')
+                ->where('e.mediaType = :type')
+                ->setParameter('type', $type)
+                ->orderBy('hasCover', 'ASC')
+                ->addOrderBy('e.id', 'ASC')
+                ->setMaxResults($perType * 3)
+                ->getQuery()
+                ->getResult();
+
+            $picked = 0;
+            foreach ($rows as $row) {
+                $workId = $row->getWork()?->getId();
+                if (null !== $workId && isset($seenWorks[$workId])) {
+                    continue;
+                }
+                $selected[] = $row;
+                $seen[$row->getId()] = true;
+                if (null !== $workId) {
+                    $seenWorks[$workId] = true;
+                }
+                if (++$picked >= $perType) {
+                    break;
+                }
+            }
+        }
+
+        if (count($selected) < $limit) {
+            $extra = $this->createQueryBuilder('e')
+                ->addSelect('w')
+                ->join('e.work', 'w')
+                ->orderBy('e.id', 'DESC')
+                ->setMaxResults($limit)
+                ->getQuery()
+                ->getResult();
+
+            foreach ($extra as $row) {
+                if (!isset($seen[$row->getId()])) {
+                    $selected[] = $row;
+                    $seen[$row->getId()] = true;
+                    if (count($selected) >= $limit) {
+                        break;
+                    }
+                }
+            }
+        }
+
+        return array_slice($selected, 0, $limit);
     }
 
     /**

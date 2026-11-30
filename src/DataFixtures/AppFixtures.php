@@ -107,13 +107,15 @@ final class AppFixtures extends Fixture
         $editions = [];
         /** @var list<Copy> $copies */
         $copies = [];
+        $covers = CatalogData::coverUrls();
         foreach (CatalogData::works() as [$title, $type, $lang, $publisher, $year, $people, $nbEditions, $price]) {
             $work = (new Work())->setTitle($title)->setDescription($this->faker->realText(180));
             $om->persist($work);
             for ($e = 0; $e < $nbEditions; ++$e) {
                 $edition = (new Edition())->setWork($work)->setTitle($title)->setLanguage($lang)->setMediaType($type)
                     ->setPublisher(0 === $e ? $publisher : $this->faker->randomElement(['Folio', 'Livre de Poche', 'Pocket', 'Gallimard', 'Hachette']))
-                    ->setPublicationYear($year + $e * 7)->setReplacementPriceCents($price);
+                    ->setPublicationYear($year + $e * 7)->setReplacementPriceCents($price)
+                    ->setCoverUrl($covers[$title] ?? null);
                 if (MediaType::Dvd !== $type) {
                     $edition->setIsbn(CatalogData::isbn13('978207'.str_pad((string) $isbnSeq++, 6, '0', STR_PAD_LEFT)));
                 }

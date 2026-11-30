@@ -103,6 +103,9 @@ final class OpenLibraryClient
         $cover = null;
         if (\is_array($entry['cover'] ?? null)) {
             $cover = $entry['cover']['large'] ?? $entry['cover']['medium'] ?? $entry['cover']['small'] ?? null;
+            if (\is_string($cover) && str_contains($cover, '/-1-')) {
+                $cover = null;
+            }
         }
 
         $description = null;
