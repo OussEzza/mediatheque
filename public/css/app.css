@@ -1,0 +1,26 @@
+:root { --bg:#f6f7fb; --fg:#1d2433; --muted:#6b7385; --primary:#2563eb; --card:#fff; --border:#e2e6ef; --danger:#b42318; --ok:#067647; }
+* { box-sizing: border-box; }
+body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background:var(--bg); color:var(--fg); line-height:1.5; }
+a { color:var(--primary); }
+.topbar { display:flex; justify-content:space-between; align-items:center; padding:.8rem 1.5rem; background:#111827; }
+.topbar a, .topbar .muted { color:#e5e7eb; text-decoration:none; margin-left:1rem; }
+.topbar .brand { font-weight:700; margin-left:0; }
+.container { max-width:1100px; margin:1.5rem auto; padding:0 1rem; }
+.card { background:var(--card); border:1px solid var(--border); border-radius:10px; padding:1.25rem; }
+.form { max-width:420px; display:flex; flex-direction:column; gap:.5rem; }
+input, select { padding:.55rem .7rem; border:1px solid var(--border); border-radius:8px; font:inherit; }
+.btn { display:inline-block; padding:.55rem 1rem; background:var(--primary); color:#fff; border:0; border-radius:8px; cursor:pointer; text-decoration:none; font:inherit; }
+.btn.secondary { background:#e5e7eb; color:var(--fg); }
+.btn.danger { background:var(--danger); }
+.flash { padding:.7rem 1rem; border-radius:8px; margin-bottom:1rem; }
+.flash-error, .flash-danger { background:#fee4e2; color:var(--danger); }
+.flash-success { background:#d1fadf; color:var(--ok); }
+.flash-warning { background:#fef0c7; color:#93370d; }
+table { width:100%; border-collapse:collapse; background:var(--card); border:1px solid var(--border); border-radius:10px; overflow:hidden; }
+th, td { padding:.6rem .8rem; text-align:left; border-bottom:1px solid var(--border); }
+th { background:#f1f3f9; font-size:.85rem; text-transform:uppercase; letter-spacing:.03em; color:var(--muted); }
+.muted { color:var(--muted); }
+.badge { display:inline-block; padding:.1rem .55rem; border-radius:999px; font-size:.8rem; background:#e5e7eb; }
+.badge.ok { background:#d1fadf; color:var(--ok); } .badge.warn { background:#fef0c7; color:#93370d; } .badge.bad { background:#fee4e2; color:var(--danger); }
+.grid { display:grid; gap:1rem; grid-template-columns:repeat(auto-fill, minmax(190px, 1fr)); }
+.stat { text-align:center; } .stat .n { font-size:2rem; font-weight:700; }

@@ -26,6 +26,7 @@
         "symfony/yaml": "7.4.*"
     },
     "require-dev": {
+        "dama/doctrine-test-bundle": "^8.8",
         "doctrine/doctrine-fixtures-bundle": "^4.3",
         "fakerphp/faker": "^1.24",
         "phpunit/phpunit": "^12.5",
