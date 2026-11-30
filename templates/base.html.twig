@@ -11,6 +11,7 @@
     <a class="brand" href="{{ path('app_home') }}">Media Library</a>
     <nav>
         {% block nav %}
+            {% if is_granted('ROLE_LIBRARIAN') %}<a href="{{ path('admin') }}">Back-office</a>{% endif %}
             {% if app.user %}
                 <a href="{{ path('app_account') }}">My Account</a>
                 <span class="muted">{{ app.user.fullName }}</span>
