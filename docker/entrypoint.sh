@@ -2,7 +2,7 @@
 set -e
 cd /var/www/html
 
-if [ ! -d vendor ]; then
+if [ ! -f vendor/autoload.php ]; then
   composer install --no-interaction --prefer-dist
 fi
 
@@ -12,8 +12,12 @@ if [ -n "$DATABASE_URL" ] && php bin/console list --raw 2>/dev/null | grep -q "^
     echo "Waiting for database..."; sleep 2
   done
   php bin/console doctrine:migrations:migrate --no-interaction --allow-no-migration
+  # Load demo data only on an empty database, so restarts never duplicate or wipe anything.
   if [ "${LOAD_FIXTURES:-0}" = "1" ]; then
-    php bin/console doctrine:fixtures:load --no-interaction --append || true
+    SITES=$(php bin/console dbal:run-sql "SELECT COUNT(*) FROM site" 2>/dev/null | grep -Eo '[0-9]+' | tail -1)
+    if [ "${SITES:-0}" = "0" ]; then
+      php bin/console doctrine:fixtures:load --no-interaction --append
+    fi
   fi
 fi
 
