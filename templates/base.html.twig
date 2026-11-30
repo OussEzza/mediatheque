@@ -3,31 +3,55 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{% block title %}Media Library{% endblock %}</title>
+    <title>{% block title %}Médiathèque — Agadir Network{% endblock %}</title>
     <link rel="stylesheet" href="{{ asset('css/app.css') }}">
 </head>
 <body>
+{% set currentRoute = app.request.attributes.get('_route') %}
 <header class="topbar">
-    <a class="brand" href="{{ path('app_home') }}">Médiathèque</a>
-    <nav>
-        {% block nav %}
-            <a href="{{ path('app_catalog') }}">Catalogue</a>
-            {% if is_granted('ROLE_LIBRARIAN') %}<a href="{{ path('admin') }}">Back-office</a>{% endif %}
-            {% if app.user %}
-                <a href="{{ path('app_account') }}">My Account</a>
-                <span class="muted">{{ app.user.fullName }}</span>
-                <a href="{{ path('app_logout') }}">Sign out</a>
-            {% else %}
-                <a href="{{ path('app_login') }}">Sign in</a>
-            {% endif %}
-        {% endblock %}
-    </nav>
+    <div class="topbar-inner">
+        <a class="brand" href="{{ path('app_home') }}">
+            <span class="brand-mark" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>
+                </svg>
+            </span>
+            <span>Médiathèque</span>
+        </a>
+        <nav>
+            {% block nav %}
+                <a class="nav-link {{ currentRoute == 'app_home' ? 'active' }}" href="{{ path('app_home') }}">Home</a>
+                <a class="nav-link {{ currentRoute starts with 'app_catalog' ? 'active' }}" href="{{ path('app_catalog') }}">Catalogue</a>
+                {% if is_granted('ROLE_LIBRARIAN') %}
+                    <a class="nav-link" href="{{ path('admin') }}">Back-office</a>
+                {% endif %}
+                {% if app.user %}
+                    <a class="nav-link {{ currentRoute == 'app_account' ? 'active' }}" href="{{ path('app_account') }}">My Account</a>
+                    <span class="user-pill">
+                        <span class="user-avatar">{{ app.user.firstName|slice(0, 1) }}{{ app.user.lastName|slice(0, 1) }}</span>
+                        <span>{{ app.user.fullName }}</span>
+                    </span>
+                    <a class="nav-link" href="{{ path('app_logout') }}">Sign out</a>
+                {% else %}
+                    <a class="nav-cta" href="{{ path('app_login') }}">Sign in</a>
+                {% endif %}
+            {% endblock %}
+        </nav>
+    </div>
 </header>
+
 <main class="container">
     {% for type, messages in app.flashes %}
         {% for message in messages %}<div class="flash flash-{{ type }}">{{ message }}</div>{% endfor %}
     {% endfor %}
     {% block body %}{% endblock %}
 </main>
+
+<footer class="site-footer">
+    <div class="site-footer-inner">
+        <span>Médiathèque d'Agadir — Centre-Ville &amp; Anza</span>
+        <span>Books · Comics · DVDs · Inter-site Reservations</span>
+    </div>
+</footer>
 </body>
 </html>

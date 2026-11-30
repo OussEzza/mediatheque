@@ -3,139 +3,167 @@
 {% block title %}My Account — Médiathèque{% endblock %}
 
 {% block body %}
-    <h1>My Account — {{ member.fullName }}</h1>
-    <p class="muted">
-        Card: <code>{{ member.cardNumber ?? 'N/A' }}</code>
-        {% if member.homeSite %} · Home library: {{ member.homeSite.name }}{% endif %}
-        {% if member.membershipExpiresAt %} · Valid until: {{ member.membershipExpiresAt|date('Y-m-d') }}{% endif %}
-    </p>
+    <div class="card account-banner">
+        <div>
+            <h1 style="margin:0 0 .25rem;">{{ member.fullName }}</h1>
+            <div class="muted" style="font-size:.9rem;">
+                Card: <code>{{ member.cardNumber ?? 'N/A' }}</code>
+                {% if member.homeSite %} · Home library: {{ member.homeSite.name }}{% endif %}
+                {% if member.membershipExpiresAt %} · Valid until: {{ member.membershipExpiresAt|date('Y-m-d') }}{% endif %}
+            </div>
+        </div>
+        <a href="{{ path('app_catalog') }}" class="btn secondary">Browse Catalogue</a>
+    </div>
 
-    <div class="grid" style="margin-bottom:1.5rem;">
+    {% set loanPct = member.plan and member.plan.maxLoans > 0 ? min(100, (openLoans|length / member.plan.maxLoans * 100)|round) : 0 %}
+    {% set resPct = member.plan and member.plan.maxReservations > 0 ? min(100, (activeReservations|length / member.plan.maxReservations * 100)|round) : 0 %}
+
+    <div class="grid" style="margin-bottom:1.75rem;">
         <div class="card stat">
+            <div class="stat-top"><span>Membership Plan</span></div>
             <div class="n">{{ member.plan ? member.plan.name : 'None' }}</div>
-            <div class="muted">Plan</div>
+            <div class="muted" style="font-size:.82rem;">{% if member.plan %}{{ member.plan.loanDays }} days/loan · {{ member.plan.maxRenewals }} renewal(s){% endif %}</div>
         </div>
         <div class="card stat">
+            <div class="stat-top"><span>Open Loans</span></div>
             <div class="n">{{ openLoans|length }}{% if member.plan %} / {{ member.plan.maxLoans }}{% endif %}</div>
-            <div class="muted">Open Loans</div>
+            <div class="quota-bar"><div class="quota-fill {{ loanPct >= 100 ? 'full' : (loanPct >= 75 ? 'warn') }}" style="width:{{ loanPct }}%;"></div></div>
         </div>
         <div class="card stat">
+            <div class="stat-top"><span>Active Reservations</span></div>
             <div class="n">{{ activeReservations|length }}{% if member.plan %} / {{ member.plan.maxReservations }}{% endif %}</div>
-            <div class="muted">Active Reservations</div>
+            <div class="quota-bar"><div class="quota-fill {{ resPct >= 100 ? 'full' : (resPct >= 75 ? 'warn') }}" style="width:{{ resPct }}%;"></div></div>
         </div>
         <div class="card stat">
-            <div class="n" style="{{ unpaidCents > 0 ? 'color:var(--danger);' : '' }}">{{ (unpaidCents / 100)|number_format(2, '.', ' ') }} MAD</div>
-            <div class="muted">Unpaid Fines</div>
+            <div class="stat-top"><span>Unpaid Fines</span></div>
+            <div class="n" style="{{ unpaidCents > 0 ? 'color:var(--crimson);' : '' }}">{{ (unpaidCents / 100)|number_format(2, '.', ' ') }} MAD</div>
+            <div class="muted" style="font-size:.82rem;">{{ unpaidCents > 0 ? 'Settle at desk to borrow' : 'Account in good standing' }}</div>
         </div>
     </div>
 
-    <h2>Current Loans ({{ openLoans|length }})</h2>
-    <table>
-        <thead>
-        <tr><th>Title</th><th>Barcode</th><th>Borrowed</th><th>Due Date</th><th>Renewals</th><th>Action</th></tr>
-        </thead>
-        <tbody>
-        {% for loan in openLoans %}
-            {% set overdue = loan.isOverdue(now) %}
-            {% set canRenew = member.plan and not overdue and loan.renewalCount < member.plan.maxRenewals and not (hasQueue[loan.id] ?? false) and unpaidCents == 0 %}
-            <tr>
-                <td><a href="{{ path('app_catalog_show', {id: loan.copy.edition.id}) }}">{{ loan.copy.edition.title }}</a></td>
-                <td><code>{{ loan.copy.barcode }}</code></td>
-                <td>{{ loan.loanedAt|date('Y-m-d') }}</td>
-                <td>
-                    {{ loan.dueAt|date('Y-m-d') }}
-                    {% if overdue %}<span class="badge bad">Overdue</span>{% endif %}
-                </td>
-                <td>{{ loan.renewalCount }}{% if member.plan %} / {{ member.plan.maxRenewals }}{% endif %}</td>
-                <td>
-                    {% if canRenew %}
-                        <form method="post" action="{{ path('app_account_renew', {id: loan.id}) }}" style="display:inline;">
-                            <input type="hidden" name="_token" value="{{ csrf_token('account_renew_' ~ loan.id) }}">
-                            <button type="submit" class="btn sm">Renew</button>
+    <div class="section-head">
+        <h2>Current Loans ({{ openLoans|length }})</h2>
+    </div>
+    <div class="table-wrap">
+        <table>
+            <thead>
+            <tr><th>Title</th><th>Barcode</th><th>Borrowed</th><th>Due Date</th><th>Renewals</th><th>Action</th></tr>
+            </thead>
+            <tbody>
+            {% for loan in openLoans %}
+                {% set overdue = loan.isOverdue(now) %}
+                {% set canRenew = member.plan and not overdue and loan.renewalCount < member.plan.maxRenewals and not (hasQueue[loan.id] ?? false) and unpaidCents == 0 %}
+                <tr>
+                    <td><a href="{{ path('app_catalog_show', {id: loan.copy.edition.id}) }}">{{ loan.copy.edition.title }}</a></td>
+                    <td><code>{{ loan.copy.barcode }}</code></td>
+                    <td>{{ loan.loanedAt|date('Y-m-d') }}</td>
+                    <td>
+                        {{ loan.dueAt|date('Y-m-d') }}
+                        {% if overdue %}<span class="badge bad">Overdue</span>{% endif %}
+                    </td>
+                    <td>{{ loan.renewalCount }}{% if member.plan %} / {{ member.plan.maxRenewals }}{% endif %}</td>
+                    <td>
+                        {% if canRenew %}
+                            <form method="post" action="{{ path('app_account_renew', {id: loan.id}) }}" style="display:inline;">
+                                <input type="hidden" name="_token" value="{{ csrf_token('account_renew_' ~ loan.id) }}">
+                                <button type="submit" class="btn sm">Renew</button>
+                            </form>
+                        {% elseif hasQueue[loan.id] ?? false %}
+                            <span class="muted" style="font-size:.85rem;">Waiting queue</span>
+                        {% else %}
+                            <span class="muted" style="font-size:.85rem;">Not renewable</span>
+                        {% endif %}
+                    </td>
+                </tr>
+            {% else %}
+                <tr><td colspan="6" class="muted">No open loans.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="section-head">
+        <h2>Active Reservations ({{ activeReservations|length }})</h2>
+    </div>
+    <div class="table-wrap">
+        <table>
+            <thead>
+            <tr><th>Title</th><th>Pick-up Site</th><th>Status</th><th>Details</th><th>Action</th></tr>
+            </thead>
+            <tbody>
+            {% for res in activeReservations %}
+                <tr>
+                    <td><a href="{{ path('app_catalog_show', {id: res.edition.id}) }}">{{ res.edition.title }}</a></td>
+                    <td>{{ res.pickupSite.name }}</td>
+                    <td>
+                        <span class="badge {{ res.status.value == 'ready' ? 'ok' : 'warn' }}">{{ res.status.value }}</span>
+                    </td>
+                    <td>
+                        {% if res.status.value == 'ready' %}
+                            Ready ({{ res.heldCopy ? res.heldCopy.barcode : '' }}) — pick up before {{ res.holdExpiresAt ? res.holdExpiresAt|date('Y-m-d') : '' }}
+                        {% else %}
+                            Queue position #{{ queuePositions[res.id] ?? '?' }}
+                        {% endif %}
+                    </td>
+                    <td>
+                        <form method="post" action="{{ path('app_account_cancel_reservation', {id: res.id}) }}" style="display:inline;">
+                            <input type="hidden" name="_token" value="{{ csrf_token('account_cancel_res_' ~ res.id) }}">
+                            <button type="submit" class="btn sm danger">Cancel</button>
                         </form>
-                    {% elseif hasQueue[loan.id] ?? false %}
-                        <span class="muted" style="font-size:.85rem;">Waiting queue</span>
-                    {% else %}
-                        <span class="muted" style="font-size:.85rem;">Not renewable</span>
-                    {% endif %}
-                </td>
-            </tr>
-        {% else %}
-            <tr><td colspan="6" class="muted">No open loans.</td></tr>
-        {% endfor %}
-        </tbody>
-    </table>
+                    </td>
+                </tr>
+            {% else %}
+                <tr><td colspan="5" class="muted">No active reservations.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
 
-    <h2>Active Reservations ({{ activeReservations|length }})</h2>
-    <table>
-        <thead>
-        <tr><th>Title</th><th>Pick-up Site</th><th>Status</th><th>Details</th><th>Action</th></tr>
-        </thead>
-        <tbody>
-        {% for res in activeReservations %}
-            <tr>
-                <td><a href="{{ path('app_catalog_show', {id: res.edition.id}) }}">{{ res.edition.title }}</a></td>
-                <td>{{ res.pickupSite.name }}</td>
-                <td>
-                    <span class="badge {{ res.status.value == 'ready' ? 'ok' : 'warn' }}">{{ res.status.value }}</span>
-                </td>
-                <td>
-                    {% if res.status.value == 'ready' %}
-                        Ready ({{ res.heldCopy ? res.heldCopy.barcode : '' }}) — pick up before {{ res.holdExpiresAt ? res.holdExpiresAt|date('Y-m-d') : '' }}
-                    {% else %}
-                        Queue position #{{ queuePositions[res.id] ?? '?' }}
-                    {% endif %}
-                </td>
-                <td>
-                    <form method="post" action="{{ path('app_account_cancel_reservation', {id: res.id}) }}" style="display:inline;">
-                        <input type="hidden" name="_token" value="{{ csrf_token('account_cancel_res_' ~ res.id) }}">
-                        <button type="submit" class="btn sm danger">Cancel</button>
-                    </form>
-                </td>
-            </tr>
-        {% else %}
-            <tr><td colspan="5" class="muted">No active reservations.</td></tr>
-        {% endfor %}
-        </tbody>
-    </table>
+    <div class="section-head">
+        <h2>Fines ({{ fines|length }})</h2>
+    </div>
+    <div class="table-wrap">
+        <table>
+            <thead><tr><th>Date</th><th>Reason</th><th>Amount</th><th>Status</th></tr></thead>
+            <tbody>
+            {% for fine in fines %}
+                <tr>
+                    <td>{{ fine.createdAt|date('Y-m-d') }}</td>
+                    <td>{{ fine.reason.value }}</td>
+                    <td>{{ (fine.amountCents / 100)|number_format(2, '.', ' ') }} MAD</td>
+                    <td>
+                        {% if fine.paid %}
+                            <span class="badge ok">Paid {{ fine.paidAt|date('Y-m-d') }}</span>
+                        {% else %}
+                            <span class="badge bad">Unpaid</span>
+                        {% endif %}
+                    </td>
+                </tr>
+            {% else %}
+                <tr><td colspan="4" class="muted">No fines on record.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
 
-    <h2>Fines ({{ fines|length }})</h2>
-    <table>
-        <thead><tr><th>Date</th><th>Reason</th><th>Amount</th><th>Status</th></tr></thead>
-        <tbody>
-        {% for fine in fines %}
-            <tr>
-                <td>{{ fine.createdAt|date('Y-m-d') }}</td>
-                <td>{{ fine.reason.value }}</td>
-                <td>{{ (fine.amountCents / 100)|number_format(2, '.', ' ') }} MAD</td>
-                <td>
-                    {% if fine.paid %}
-                        <span class="badge ok">Paid {{ fine.paidAt|date('Y-m-d') }}</span>
-                    {% else %}
-                        <span class="badge bad">Unpaid</span>
-                    {% endif %}
-                </td>
-            </tr>
-        {% else %}
-            <tr><td colspan="4" class="muted">No fines on record.</td></tr>
-        {% endfor %}
-        </tbody>
-    </table>
-
-    <h2>Loan History (last 30)</h2>
-    <table>
-        <thead><tr><th>Title</th><th>Barcode</th><th>Borrowed</th><th>Returned</th></tr></thead>
-        <tbody>
-        {% for loan in pastLoans %}
-            <tr>
-                <td><a href="{{ path('app_catalog_show', {id: loan.copy.edition.id}) }}">{{ loan.copy.edition.title }}</a></td>
-                <td><code>{{ loan.copy.barcode }}</code></td>
-                <td>{{ loan.loanedAt|date('Y-m-d') }}</td>
-                <td>{{ loan.returnedAt ? loan.returnedAt|date('Y-m-d') : 'Lost' }}</td>
-            </tr>
-        {% else %}
-            <tr><td colspan="4" class="muted">No past loans.</td></tr>
-        {% endfor %}
-        </tbody>
-    </table>
+    <div class="section-head">
+        <h2>Loan History (last 30)</h2>
+    </div>
+    <div class="table-wrap">
+        <table>
+            <thead><tr><th>Title</th><th>Barcode</th><th>Borrowed</th><th>Returned</th></tr></thead>
+            <tbody>
+            {% for loan in pastLoans %}
+                <tr>
+                    <td><a href="{{ path('app_catalog_show', {id: loan.copy.edition.id}) }}">{{ loan.copy.edition.title }}</a></td>
+                    <td><code>{{ loan.copy.barcode }}</code></td>
+                    <td>{{ loan.loanedAt|date('Y-m-d') }}</td>
+                    <td>{{ loan.returnedAt ? loan.returnedAt|date('Y-m-d') : 'Lost' }}</td>
+                </tr>
+            {% else %}
+                <tr><td colspan="4" class="muted">No past loans.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
 {% endblock %}

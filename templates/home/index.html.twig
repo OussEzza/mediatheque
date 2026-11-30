@@ -4,8 +4,9 @@
 
 {% block body %}
     <section class="hero">
-        <h1>Agadir Media Library Network</h1>
-        <p>Browse {{ editionCount }} editions ({{ copyCount }} copies) across {{ siteCount }} neighborhood libraries.</p>
+        <span class="hero-eyebrow">Agadir Neighborhood Libraries</span>
+        <h1>Explore, Borrow &amp; Reserve Across Both Sites</h1>
+        <p>Browse {{ editionCount }} editions ({{ copyCount }} physical copies) spanning novels, graphic novels, and cinema across Centre-Ville and Anza.</p>
         <form action="{{ path('app_catalog') }}" method="get" class="search-bar">
             <input type="search" name="q" placeholder="Search title, author, ISBN, publisher...">
             <select name="type">
@@ -14,38 +15,54 @@
                     <option value="{{ t.value }}">{{ t.value|upper }}</option>
                 {% endfor %}
             </select>
-            <button type="submit" class="btn">Search Catalogue</button>
+            <button type="submit" class="btn gold">Search Catalogue</button>
         </form>
+        <div class="quick-pills">
+            <a class="quick-pill" href="{{ path('app_catalog', {available: 1}) }}">Available now</a>
+            {% for t in mediaTypes %}
+                <a class="quick-pill" href="{{ path('app_catalog', {type: t.value}) }}">{{ t.value|upper }}</a>
+            {% endfor %}
+        </div>
     </section>
 
-    <div class="grid" style="margin-bottom:1.5rem;">
-        <div class="card stat"><div class="n">{{ siteCount }}</div><div class="muted">Libraries</div></div>
-        <div class="card stat"><div class="n">{{ editionCount }}</div><div class="muted">Editions</div></div>
-        <div class="card stat"><div class="n">{{ copyCount }}</div><div class="muted">Copies</div></div>
+    <div class="grid">
+        <div class="card stat">
+            <div class="stat-top"><span>Neighborhood Libraries</span></div>
+            <div class="n">{{ siteCount }}</div>
+            <div class="muted" style="font-size:.84rem;">Centre-Ville &amp; Anza</div>
+        </div>
+        <div class="card stat">
+            <div class="stat-top"><span>Catalogued Editions</span></div>
+            <div class="n">{{ editionCount }}</div>
+            <div class="muted" style="font-size:.84rem;">Books, Comics &amp; DVDs</div>
+        </div>
+        <div class="card stat">
+            <div class="stat-top"><span>Circulating Copies</span></div>
+            <div class="n">{{ copyCount }}</div>
+            <div class="muted" style="font-size:.84rem;">Transferable between sites</div>
+        </div>
     </div>
 
-    <h2>Latest Additions</h2>
+    <div class="section-head">
+        <h2>Latest Additions</h2>
+        <a href="{{ path('app_catalog') }}">Browse full catalogue &rarr;</a>
+    </div>
+
     <div class="catalog-grid">
         {% for ed in featured %}
             <article class="card book-card">
-                <div class="cover-box">
-                    {% if ed.coverUrl %}
-                        <img src="{{ ed.coverUrl }}" alt="{{ ed.title }}">
-                    {% else %}
-                        <span>{{ ed.mediaType.value }}</span>
-                    {% endif %}
-                </div>
-                <div>
+                {% include 'catalog/_cover.html.twig' with {ed: ed} %}
+                <div class="badges-row">
                     <span class="badge info">{{ ed.mediaType.value|upper }}</span>
                     <span class="badge">{{ ed.language|upper }}</span>
                 </div>
-                <h3 style="margin:.2rem 0 0; font-size:1.05rem;">
+                <h3 class="book-title">
                     <a href="{{ path('app_catalog_show', {id: ed.id}) }}">{{ ed.title }}</a>
                 </h3>
-                <div class="muted" style="font-size:.9rem;">
+                <div class="muted" style="font-size:.88rem;">
                     {{ (authorsMap[ed.id] ?? [])|join(', ') ?: 'Unknown contributor' }}
                 </div>
-                <div style="margin-top:auto;">
+                <div class="badges-row" style="margin-top:auto;">
                     {% for code, counts in availabilityMap[ed.id] ?? {} %}
                         <span class="badge {{ counts.available > 0 ? 'ok' : 'warn' }}">
                             {{ code }}: {{ counts.available }}/{{ counts.total }}
